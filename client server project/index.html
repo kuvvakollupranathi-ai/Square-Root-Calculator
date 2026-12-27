@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Square Root Calculator</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            width: 90%;
+            max-width: 700px;
+            padding: 60px 40px;
+            text-align: center;
+            border-radius: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.12);
+        }
+
+        h1 {
+            font-size: 36px;
+            margin-bottom: 35px;
+            color: #222;
+        }
+
+        p {
+            font-size: 22px;
+        }
+
+        input {
+            width: 100%;
+            padding: 18px;
+            font-size: 20px;
+            border: 2px solid #ccc;
+            border-radius: 10px;
+            outline: none;
+            margin: 20px 0;
+        }
+
+        input:focus {
+            border-color: #222;
+        }
+
+        button {
+            padding: 16px 30px;
+            font-size: 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 8px;
+        }
+
+        .calculate {
+            background: #222;
+            color: white;
+        }
+
+        .calculate:hover {
+            background: #444;
+        }
+
+        .clear {
+            background: #ddd;
+            color: black;
+        }
+
+        .clear:hover {
+            background: #ccc;
+        }
+
+        #result {
+            margin-top: 25px;
+            font-size: 22px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                padding: 35px 20px;
+            }
+
+            h1 {
+                font-size: 27px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Square Root Calculator</h1>
+
+        <p>Enter a number</p>
+
+        <input
+            type="number"
+            id="number"
+            placeholder="Enter number"
+            step="any"
+        >
+
+        <br>
+
+        <button class="calculate" onclick="calculate()">
+            Calculate
+        </button>
+
+        <button class="clear" onclick="clearData()">
+            Clear
+        </button>
+
+        <div id="result"></div>
+
+    </div>
+
+    <script>
+
+        async function calculate() {
+
+            const number = document.getElementById("number").value;
+            const resultBox = document.getElementById("result");
+
+            if (number.trim() === "") {
+                resultBox.innerText = "Please enter a number";
+                return;
+            }
+
+            resultBox.innerText = "Calculating...";
+
+            try {
+
+                const response = await fetch(
+                    "http://127.0.0.1:5001/calculate",
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify({
+                            number: number
+                        })
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.result || "Request failed");
+                }
+
+                resultBox.innerText = data.result;
+
+            } catch (error) {
+
+                console.error("Calculation error:", error);
+
+                resultBox.innerText =
+                    "Connection Error: " + error.message;
+
+            }
+        }
+
+        function clearData() {
+
+            document.getElementById("number").value = "";
+
+            document.getElementById("result").innerText = "";
+
+        }
+
+    </script>
+
+</body>
+
+</html>
